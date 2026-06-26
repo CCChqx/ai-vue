@@ -16,6 +16,7 @@ const props = defineProps({
 </script>
 <style lang="scss" scoped>
 .page-head{
+  margin-bottom: 20px;
   height: 64px;
   display: flex;
   align-items: center;

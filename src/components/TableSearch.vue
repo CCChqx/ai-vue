@@ -1,40 +1,78 @@
 <template>
     <el-form :model="formData">
-     <template v-for="item in formItem" :key="item.prop">
-        <el-form-item :label="item.label" :prop="item.prop">
-             <component v-model="formData[item.prop]" :is="isComp(item.comp)" :placeholder="item.placeholder">
-                 <template v-if="item.comp === 'select'">
-                <el-option label="全部" value=""></el-option>
-                <el-option
-                 v-for="opt in item.options"
-                 :key="opt.value"
-                 :label="opt.label"
-                 :value="opt.value"></el-option>
-             </template>
-             </component>
-            
-         </el-form-item>
+        <el-row :gutter="24">
+    <template v-for="item in formItemAttrs" :key="item.prop">
+        <el-col v-bind="item.col">
+                <el-form-item :label="item.label" :prop="item.prop">
+                <component v-model="formData[item.prop]" :is="isComp(item.comp)" :placeholder="item.placeholder">
+                    <template v-if="item.comp === 'select'">
+                    <el-option label="全部" value=""></el-option>
+                    <el-option
+                    v-for="opt in item.options"
+                    :key="opt.value"
+                    :label="opt.label"
+                    :value="opt.value">
+                    </el-option>
+                </template>
+                </component>
+            </el-form-item>
+        </el-col>
+         
      </template>
+        </el-row>
+
+        <el-row>
+         <el-button type="primary" @click="handleSearch">查询</el-button>
+         <el-button @click="handleReset">重置</el-button>
+        </el-row>
+     
     </el-form>
-    </template>
+</template>
 
-    <script setup>
-    import { ref , reactive  } from 'vue'
+<script setup>
+import { ref, reactive, computed } from 'vue'
 
-    const formData = reactive({})
+const props = defineProps({
+    formItem: {
+        type: Array,
+        default: () => []
+    }
+})
 
-    const props = defineProps({
-        formItem: {
-            type: Array,
-            default: () => []
-        }
-    })
-    const isComp = (comp) => {
-    return{
-        input:'el-input',
-        select:'el-select',
-    
+const emit = defineEmits(['search', 'reset'])
+
+const formItemAttrs = computed(() => {
+    return props.formItem.map(item => ({
+        ...item,
+        col: { xs: 24, sm: 12, md: 8, lg: 6, xl: 6 }
+    }))
+})
+
+const formRef = ref()
+
+const formData = reactive({})
+
+props.formItem.forEach(item => {
+    formData[item.prop] = ''
+})
+
+const isComp = (comp) => {
+    return {
+        input: 'el-input',
+        select: 'el-select'
     }[comp]
+}
+
+const handleSearch = () => {
+    console.log(formData)
+    emit('search', formData)
+}
+
+const handleReset = () => {
+    Object.keys(formData).forEach(key => {
+        formData[key] = ''
+    })
+    emit('reset')
 }
 
     </script>
